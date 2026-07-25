@@ -92,3 +92,13 @@ export const ConsentType = {
   functional: 'functional',
 } as const;
 export type ConsentType = (typeof ConsentType)[keyof typeof ConsentType];
+
+export const ProposalStatus = {
+  draft: 'draft',
+  sent: 'sent',
+  under_review: 'under_review',
+  accepted: 'accepted',
+  rejected: 'rejected',
+  withdrawn: 'withdrawn',
+} as const;
+export type ProposalStatus = (typeof ProposalStatus)[keyof typeof ProposalStatus];

@@ -20,6 +20,10 @@ export type Investment = any;
 export type Message = any;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Prisma = any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type Proposal = any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type ProposalContract = any;
 
 // ─── Enums (mirrored from schema.prisma so they compile without generated client) ───
 export * from './enums';

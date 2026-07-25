@@ -118,6 +118,7 @@ model User {
   receivedInvestments Investment[] @relation("FounderInvestments")
   sentMessages        Message[]    @relation("SentMessages")
   receivedMessages    Message[]    @relation("ReceivedMessages")
+  proposals           Proposal[]   @relation("SupplierProposals")
 
   @@index([email])
   @@index([role])
@@ -377,6 +378,15 @@ enum MatchFeedbackAction {
   rejected
 }
 
+enum ProposalStatus {
+  draft
+  sent
+  under_review
+  accepted
+  rejected
+  withdrawn
+}
+
 /// Accept/reject signal recorded when a user acts on a match recommendation.
 /// One row per (matchId, userId) — unique constraint allows decision revision.
 model MatchFeedback {
@@ -393,4 +403,62 @@ model MatchFeedback {
   @@index([action])
   @@index([createdAt])
   @@map("match_feedback")
+}
+
+/// Proposal submitted by a supplier in response to an opportunity.
+model Proposal {
+  id                String         @id @default(uuid()) @db.Uuid
+  supplierId        String         @db.Uuid
+  opportunityId     String         @default("")
+  opportunityTitle  String
+  recipientName     String
+  recipientRole     String         @default("founder")
+  scopeTitle        String
+  scopeDescription  String         @db.Text
+  startDate         String?
+  estimatedDuration String?
+  durationUnit      String         @default("weeks")
+  milestones        Json           @default("[]") @db.JsonB
+  budgetType        String         @default("fixed")
+  budgetAmount      String
+  currency          String         @default("GBP")
+  paymentSchedule   String         @default("on_completion")
+  portfolioLinks    String[]
+  attachmentNames   String[]
+  status            ProposalStatus @default(draft)
+  sentAt            DateTime?      @db.Timestamptz(6)
+  createdAt         DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime       @updatedAt @db.Timestamptz(6)
+
+  supplier          User              @relation("SupplierProposals", fields: [supplierId], references: [id])
+  contract          ProposalContract?
+
+  @@index([supplierId])
+  @@index([status])
+  @@index([opportunityId])
+  @@map("proposals")
+}
+
+/// Platform-generated contract terms issued once a proposal enters under_review/accepted.
+model ProposalContract {
+  id               String   @id @default(uuid()) @db.Uuid
+  proposalId       String   @unique @db.Uuid
+  founderName      String   @default("")
+  supplierName     String   @default("")
+  scope            String   @default("") @db.Text
+  startDate        String   @default("")
+  estimatedEndDate String   @default("")
+  totalBudget      String   @default("")
+  currency         String   @default("GBP")
+  paymentSchedule  String   @default("On completion")
+  milestones       Json     @default("[]") @db.JsonB
+  revisionRounds   Int      @default(2)
+  ipOwnership      String   @default("Client owns all work product")
+  confidentiality  Boolean  @default(false)
+  governingLaw     String   @default("England and Wales")
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+
+  proposal         Proposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+
+  @@map("proposal_contracts")
 }
