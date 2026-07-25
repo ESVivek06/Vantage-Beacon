@@ -21,7 +21,7 @@ const ROLES: RoleOption[] = [
 
 export default function OnboardingWelcomePage() {
   const router = useRouter();
-  const [selected, setSelected] = useState<string>('freelancer');
+  const [selected, setSelected] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -75,7 +75,7 @@ export default function OnboardingWelcomePage() {
           Welcome to V.B — let's confirm who you are
         </h1>
         <p className="text-lg text-neutral-500 text-center mb-8 md:text-left">
-          You registered as a Freelancer. Confirm or change below.
+          Choose your primary role to get started.
         </p>
 
         {/* Role selector */}
