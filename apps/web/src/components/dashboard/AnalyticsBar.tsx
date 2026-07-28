@@ -82,14 +82,16 @@ function DeltaBadge({ delta }: { delta?: number }) {
   );
 }
 
+export type DashboardRole = 'freelancer' | 'founder' | 'investor' | 'supplier' | 'stakeholder';
+
 export interface AnalyticsBarProps {
-  role: 'freelancer' | 'founder';
+  role: DashboardRole;
   metrics?: Metric[];
   loading?: boolean;
 }
 
 export function AnalyticsBar({ role, metrics, loading = false }: AnalyticsBarProps) {
-  const defaults = role === 'freelancer' ? FREELANCER_DEFAULTS : FOUNDER_DEFAULTS;
+  const defaults = role === 'founder' ? FOUNDER_DEFAULTS : FREELANCER_DEFAULTS;
   const items = metrics ?? defaults;
 
   if (loading) {
@@ -109,7 +111,7 @@ export function AnalyticsBar({ role, metrics, loading = false }: AnalyticsBarPro
   return (
     <div
       role="region"
-      aria-label={`${role === 'freelancer' ? 'Freelancer' : 'Founder'} analytics`}
+      aria-label={`${role.charAt(0).toUpperCase() + role.slice(1)} analytics`}
       className="grid grid-cols-1 sm:grid-cols-3 gap-3"
     >
       {items.map((metric, i) => (
