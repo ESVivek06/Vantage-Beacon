@@ -42,13 +42,16 @@ export async function GET(): Promise<NextResponse> {
     orderBy: { createdAt: 'desc' },
   });
 
+  const COMPANY_ROLES = new Set(['founder', 'investor', 'supplier']);
+
   const entities = connections.map((c: typeof connections[0]) => {
     const other = c.requesterId === userId ? c.receiver : c.requester;
+    const role = other.role ?? '';
     return {
       id: other.id,
       name: other.name ?? 'Unknown',
-      type: 'person' as const,
-      status: other.role ?? 'member',
+      type: (COMPANY_ROLES.has(role) ? 'company' : 'person') as 'company' | 'person' | 'project',
+      status: role,
       updatedAt: other.updatedAt?.toISOString(),
     };
   });
