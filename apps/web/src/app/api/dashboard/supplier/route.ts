@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { getClient } from '@vb/database';
+import { FF } from '@/lib/feature-flags';
 
 export async function GET(): Promise<NextResponse> {
   const session = await auth();
@@ -26,5 +27,7 @@ export async function GET(): Promise<NextResponse> {
     contracts: [],
     disputes: [],
     matches,
+    // Evaluated server-side so NEXT_PUBLIC_ prefix is not needed
+    disputeBannerEnabled: FF.SUPPLIER_DISPUTE_BANNER,
   });
 }

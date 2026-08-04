@@ -32,24 +32,38 @@ interface SupplierDashboardProps {
 
 export function SupplierDashboard({
   userName,
-  earningsPence,
-  disputes = [],
-  disputeBannerEnabled = false,
+  earningsPence: earningsPenceProp,
+  disputes: disputesProp,
+  disputeBannerEnabled: disputeBannerEnabledProp,
 }: SupplierDashboardProps) {
   const [matches, setMatches] = useState<MatchCardProps[]>([]);
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [loading, setLoading] = useState(true);
+  const [earningsPence, setEarningsPence] = useState<number | undefined>(earningsPenceProp);
+  const [disputes, setDisputes] = useState<Dispute[]>(disputesProp ?? []);
+  const [disputeBannerEnabled, setDisputeBannerEnabled] = useState(disputeBannerEnabledProp ?? false);
 
   useEffect(() => {
     async function load() {
       try {
-        const [matchRes, contractRes] = await Promise.allSettled([
-          fetch('/api/matches?limit=4'),
+        const [dashRes, contractRes] = await Promise.allSettled([
+          fetch('/api/dashboard/supplier'),
           fetch('/api/escrow?limit=5'),
         ]);
-        if (matchRes.status === 'fulfilled' && matchRes.value.ok) {
-          const d = await matchRes.value.json();
-          setMatches(d.matches ?? []);
+        if (dashRes.status === 'fulfilled' && dashRes.value.ok) {
+          const d = await dashRes.value.json();
+          if (typeof d.earningsPence === 'number') setEarningsPence(d.earningsPence);
+          if (Array.isArray(d.disputes)) setDisputes(d.disputes);
+          if (typeof d.disputeBannerEnabled === 'boolean') setDisputeBannerEnabled(d.disputeBannerEnabled);
+          if (Array.isArray(d.matches)) setMatches(
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            d.matches.map((m: any) => ({
+              id: m.id,
+              name: m.target?.name ?? 'Unknown',
+              role: m.target?.role ?? 'founder',
+              photoUrl: m.target?.image ?? undefined,
+            }))
+          );
         }
         if (contractRes.status === 'fulfilled' && contractRes.value.ok) {
           const d = await contractRes.value.json();

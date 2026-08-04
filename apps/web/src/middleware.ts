@@ -54,6 +54,12 @@ export default auth(async function middleware(req: NextRequest & { auth: unknown
     return NextResponse.redirect(signIn);
   }
 
+  // ── Role guard — send roleless users to onboarding ───────────────────────
+  const userRole = (req as unknown as { auth: { user?: { role?: string } } | null }).auth?.user?.role;
+  if (!userRole && pathname.startsWith('/dashboard')) {
+    return NextResponse.redirect(new URL('/onboarding/role', nextUrl));
+  }
+
   // ── Logged in — lazily mint a refresh token if one is not yet set ─────────
   const rtCookie = req.cookies.get(REFRESH_COOKIE)?.value;
   if (!rtCookie && session?.user?.id) {
