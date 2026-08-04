@@ -23,7 +23,10 @@ variable "alb_dns_uk"         { type = string }
 variable "alb_dns_na"         { type = string }
 variable "s3_bucket_uk"       { type = string }
 variable "s3_region_uk"       { default = "eu-west-2" }
-variable "acm_certificate_arn" { type = string; description = "ACM cert in us-east-1 for CloudFront" }
+variable "acm_certificate_arn" {
+  type        = string
+  description = "ACM cert in us-east-1 for CloudFront"
+}
 
 locals {
   project = "vb"
