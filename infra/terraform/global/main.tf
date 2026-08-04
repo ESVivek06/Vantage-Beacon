@@ -7,7 +7,7 @@ terraform {
     }
   }
   backend "s3" {
-    bucket = "vb-terraform-state"
+    bucket = "vb-terraform-state-345307375390"
     key    = "global/terraform.tfstate"
     region = "us-east-1"
   }
