@@ -243,16 +243,20 @@ export function buildSkillOverlap(
 /**
  * Transforms a raw MatchResult from the ML engine into the full UI display
  * contract required by the MatchCard component (VAN-140 data contract).
+ *
+ * @param llmExplanation — pre-generated LLM explanation from ExplainabilityService;
+ *   when provided it replaces the rule-based aiRationale entirely.
  */
 export function buildMatchDisplayResult(
   result: MatchResult,
   callerRole: string,
   requiredSkills: string[] = [],
+  llmExplanation?: string | null,
 ): MatchDisplayResult {
   const rolePair = deriveRolePair(callerRole, result.metadata.role, result.targetType);
   const matchBand = computeMatchBand(result.score);
   const matchReasons = buildMatchReasons(result.explanation.topReasons);
-  const aiRationale = buildAiRationale(rolePair, result.explanation, result.metadata);
+  const aiRationale = llmExplanation ?? buildAiRationale(rolePair, result.explanation, result.metadata);
 
   const isInvestorView = rolePair === 'investor';
   const isFreelancerOrFounderView = rolePair === 'freelancer' || rolePair === 'founder_freelancer';

@@ -3,6 +3,7 @@ import { requireAuth } from '../../lib/rbac';
 import { MatchingService } from '../../matching/matchingService';
 import { MlServiceEmbeddingProvider } from '../../matching/embeddingService';
 import { buildMatchDisplayResult } from '../../matching/matchDisplayService';
+import { ExplainabilityService, buildStructuredExplanation } from '../../matching/explainabilityService';
 import type { MatchType, MatchFilter } from '../../matching/types';
 
 type UserRole = 'freelancer' | 'founder' | 'investor' | 'supplier' | 'stakeholder';
@@ -103,8 +104,14 @@ export const matchResolvers = {
         matchType,
         limit: Math.min(limit ?? 20, 100),
       });
-      return results.map((r) => {
-        const display = buildMatchDisplayResult(r, role, requiredSkills ?? []);
+
+      // Generate LLM explanations in parallel; fall back to structured rule-based text per match.
+      const explainSvc = new ExplainabilityService();
+      const llmExplanations = await explainSvc.explainBatch(results, role);
+
+      return results.map((r, i) => {
+        const llmExplanation = llmExplanations[i] ?? buildStructuredExplanation(r, role);
+        const display = buildMatchDisplayResult(r, role, requiredSkills ?? [], llmExplanation);
         return {
           id: r.matchId,
           sourceId: userId,
