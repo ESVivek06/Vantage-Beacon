@@ -53,7 +53,7 @@ export function MatchScoreBadge({ score, isNew = false, className = '' }: MatchS
   return (
     <span
       className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full border ${colorClass} ${className}`}
-      aria-label={`AI match score: ${pct} percent`}
+      aria-label={`Profile Alignment Score: ${pct} percent`}
     >
       <Sparkles className="h-3 w-3" aria-hidden="true" />
       {pct}%

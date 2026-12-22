@@ -38,7 +38,7 @@ export function EmptyStateMatchFeed({ suggestions = DEFAULT_SUGGESTIONS }: Empty
 
       <h2 className="text-display-sm font-bold text-neutral-900 mb-3">No matches yet</h2>
       <p className="text-md text-neutral-500 mb-6">
-        Our AI needs a bit more from your profile to find the right connections.
+        Your Profile Alignment Score needs a bit more from your profile to find the right connections.
       </p>
 
       {/* Improvement suggestions */}

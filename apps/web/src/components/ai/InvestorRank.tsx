@@ -51,7 +51,7 @@ export function InvestorRank({ maxItems = 5, onSelectInvestor }: InvestorRankPro
       {recencyFallback && (
         <div className="flex items-center gap-1.5 text-xs text-neutral-500 mb-2">
           <Clock className="h-3 w-3" aria-hidden="true" />
-          <span>Showing most recent activity (AI ranking unavailable)</span>
+          <span>Showing most recent activity (Profile Alignment Score ranking unavailable)</span>
         </div>
       )}
 
