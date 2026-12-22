@@ -128,6 +128,13 @@ export default function FounderDashboardPage() {
       </div>
 
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20 md:pb-6">
+        {/* Welcome banner */}
+        <div className="mb-6 rounded-xl bg-gradient-to-r from-primary-600 to-secondary-600 px-6 py-5 text-white shadow-sm">
+          <p className="text-sm font-medium opacity-80">Welcome back,</p>
+          <h1 className="text-2xl font-bold leading-tight">{userName}</h1>
+          <p className="mt-1 text-sm opacity-70">Here&apos;s what&apos;s happening with your startup today.</p>
+        </div>
+
         {/* AnalyticsBar — full width above content */}
         <div className="mb-6">
           <AnalyticsBar role="founder" />
@@ -143,7 +150,7 @@ export default function FounderDashboardPage() {
           <StartupSnapshot />
         </div>
 
-        {/* 2-col layout: main (1fr) + sidebar (380px) */}
+        {/* 2-col layout: main (1fr) + sidebar (280px) */}
         <div className="flex gap-6 items-start">
           {/* ── Main column ── */}
           <main className="flex-1 min-w-0 space-y-6">
@@ -165,7 +172,7 @@ export default function FounderDashboardPage() {
                   Find more <ChevronRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="max-h-[420px] overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {SAMPLE_CANDIDATES.map((c) => (
                   <CandidateCard key={c.id} {...c} />
                 ))}
@@ -188,11 +195,11 @@ export default function FounderDashboardPage() {
             </section>
           </main>
 
-          {/* ── Sidebar (380px, desktop only) ── */}
+          {/* ── Sidebar (280px, desktop only) ── */}
           <aside
             className={cn(
               'hidden xl:flex flex-col gap-4 shrink-0',
-              'w-[380px]',
+              'w-[280px]',
             )}
           >
             {/* Investor Connections */}
