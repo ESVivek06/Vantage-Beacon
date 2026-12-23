@@ -3,7 +3,7 @@ module.exports = {
     {
       name: 'vb-ml',
       script: '.venv/bin/uvicorn',
-      args: 'src.main:app --host 127.0.0.1 --port 8000 --workers 2',
+      args: 'src.main:app --host 127.0.0.1 --port 8000 --workers 2 --env-file /var/www/vantage-beacon/.env.production',
       cwd: '/var/www/vantage-beacon/apps/ml',
       interpreter: 'none',
       instances: 1,
