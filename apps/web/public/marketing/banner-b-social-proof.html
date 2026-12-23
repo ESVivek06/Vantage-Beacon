@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1200">
+<title>V.B Banner B — Social Proof</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { width: 1200px; height: 627px; overflow: hidden; font-family: 'Inter', -apple-system, sans-serif; }
+
+  .banner {
+    width: 1200px;
+    height: 627px;
+    background: #FFFFFF;
+    border-left: 8px solid #4F46E5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 64px 80px;
+    max-width: 1000px;
+    width: 100%;
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .logo {
+    font-size: 36px;
+    font-weight: 800;
+    color: #4F46E5;
+    letter-spacing: -0.03em;
+  }
+
+  .logo-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #94A3B8;
+    padding-left: 12px;
+    border-left: 1.5px solid #E2E8F0;
+  }
+
+  .stat {
+    font-size: 108px;
+    font-weight: 700;
+    color: #4F46E5;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    margin-bottom: 12px;
+  }
+
+  .stat-sub {
+    font-size: 26px;
+    font-weight: 400;
+    color: #334155;
+    line-height: 1.35;
+    margin-bottom: 28px;
+    max-width: 680px;
+  }
+
+  .divider {
+    width: 80px;
+    height: 3px;
+    background: #E2E8F0;
+    margin-bottom: 28px;
+  }
+
+  .chips {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .chip-freelancer { background: #F5F3FF; color: #7C3AED; }
+  .chip-founder    { background: #F0FDFA; color: #0D9488; }
+  .chip-investor   { background: #FFFBEB; color: #D97706; }
+  .chip-supplier   { background: #FDF2F8; color: #DB2777; }
+
+  .closing {
+    font-size: 16px;
+    font-style: italic;
+    color: #64748B;
+    margin-bottom: 36px;
+  }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #4F46E5;
+    color: #FFFFFF;
+    font-size: 17px;
+    font-weight: 600;
+    padding: 15px 30px;
+    border-radius: 10px;
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+<div class="banner">
+  <div class="inner">
+    <div class="logo-row">
+      <span class="logo">V.B</span>
+      <span class="logo-label">Vantage Beacon · Early Access</span>
+    </div>
+    <div class="stat">60+</div>
+    <div class="stat-sub">founders, freelancers, investors and suppliers have already joined.</div>
+    <div class="divider"></div>
+    <div class="chips">
+      <span class="chip chip-freelancer">💼 Freelancers</span>
+      <span class="chip chip-founder">🚀 Founders</span>
+      <span class="chip chip-investor">📈 Investors</span>
+      <span class="chip chip-supplier">📦 Suppliers</span>
+    </div>
+    <div class="closing">Early access closes at launch.</div>
+    <a href="https://vantagebeacon.com/join" class="cta-btn">Request early access →</a>
+  </div>
+</div>
+</body>
+</html>

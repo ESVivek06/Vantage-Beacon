@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1200">
+<title>V.B Banner C — How Matching Works</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { width: 1200px; height: 627px; overflow: hidden; font-family: 'Inter', -apple-system, sans-serif; }
+
+  .banner {
+    width: 1200px;
+    height: 627px;
+    background: #F8FAFC;
+    display: flex;
+    flex-direction: column;
+    padding: 52px 72px 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .logo { font-size: 24px; font-weight: 800; color: #4F46E5; margin-bottom: 8px; }
+
+  .headline {
+    font-size: 34px;
+    font-weight: 700;
+    color: #0F172A;
+    letter-spacing: -0.02em;
+    margin-bottom: 48px;
+  }
+
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex: 1;
+    margin-bottom: 36px;
+  }
+
+  .node-card {
+    flex: 1;
+    height: 190px;
+    border-radius: 16px;
+    border: 2px solid;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px;
+    text-align: center;
+  }
+
+  .node-card-freelancer {
+    background: #F5F3FF;
+    border-color: #7C3AED;
+  }
+  .node-card-ai {
+    background: #F0FDFA;
+    border-color: #0D9488;
+  }
+  .node-card-match {
+    background: #EEF2FF;
+    border-color: #4F46E5;
+  }
+
+  .node-emoji { font-size: 40px; margin-bottom: 12px; }
+
+  .node-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 6px;
+  }
+
+  .node-sub {
+    font-size: 12px;
+    color: #64748B;
+    line-height: 1.4;
+  }
+
+  .arrow {
+    width: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .arrow svg { color: #94A3B8; }
+
+  .bottom-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: #4F46E5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 72px;
+  }
+
+  .bottom-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .bottom-logo { font-size: 20px; font-weight: 800; color: #FFFFFF; }
+
+  .bottom-tagline { font-size: 14px; color: #C7D2FE; }
+
+  .bottom-cta {
+    font-size: 14px;
+    font-weight: 600;
+    color: #FFFFFF;
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+<div class="banner">
+  <div class="logo">V.B</div>
+  <div class="headline">How V.B finds your match</div>
+
+  <div class="flow">
+    <div class="node-card node-card-freelancer">
+      <div class="node-emoji">👤</div>
+      <div class="node-title">You join &amp; build profile</div>
+      <div class="node-sub">skills · location · availability · rate range</div>
+    </div>
+    <div class="arrow">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </div>
+    <div class="node-card node-card-ai">
+      <div class="node-emoji">🤖</div>
+      <div class="node-title">AI analyses 40+ data points</div>
+      <div class="node-sub">role fit · location · budget · stage · skills</div>
+    </div>
+    <div class="arrow">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </div>
+    <div class="node-card node-card-match">
+      <div class="node-emoji">🤝</div>
+      <div class="node-title">Match intro sent</div>
+      <div class="node-sub">match score · reason chips · one-click intro</div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-left">
+      <span class="bottom-logo">V.B</span>
+      <span class="bottom-tagline">Freelancer → AI → Founder match</span>
+    </div>
+    <a href="https://vantagebeacon.com/join" class="bottom-cta">Join free at vantagebeacon.com →</a>
+  </div>
+</div>
+</body>
+</html>

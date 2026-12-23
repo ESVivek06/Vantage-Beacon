@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1200">
+<title>V.B Banner A — Platform Announcement</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { width: 1200px; height: 627px; overflow: hidden; font-family: 'Inter', -apple-system, sans-serif; }
+
+  .banner {
+    width: 1200px;
+    height: 627px;
+    background: linear-gradient(120deg, #3730A3 0%, #4338CA 60%, #0F766E 100%);
+    display: flex;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Abstract network background */
+  .bg-graphic {
+    position: absolute;
+    right: -40px;
+    top: 0;
+    width: 480px;
+    height: 627px;
+    opacity: 0.18;
+  }
+
+  .left-panel {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 64px 56px;
+    max-width: 700px;
+  }
+
+  .logo {
+    font-size: 36px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: -0.03em;
+    margin-bottom: 40px;
+  }
+
+  .headline {
+    font-size: 64px;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    margin-bottom: 20px;
+  }
+
+  .subheadline {
+    font-size: 22px;
+    font-weight: 400;
+    color: #C7D2FE;
+    line-height: 1.45;
+    margin-bottom: 32px;
+    max-width: 520px;
+  }
+
+  .features {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: rgba(55, 48, 163, 0.5);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 36px;
+    max-width: 420px;
+  }
+
+  .feature {
+    font-size: 14px;
+    color: #C7D2FE;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .feature::before {
+    content: '✓';
+    color: #6EE7B7;
+    font-weight: 700;
+  }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #D97706;
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 16px 32px;
+    border-radius: 10px;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    align-self: flex-start;
+  }
+
+  .footer-url {
+    position: absolute;
+    bottom: 28px;
+    left: 56px;
+    font-size: 14px;
+    color: #818CF8;
+    font-weight: 500;
+    z-index: 2;
+  }
+
+  /* SVG network nodes */
+  .node {
+    fill: none;
+    stroke: #818CF8;
+    stroke-width: 1.5;
+  }
+  .node-dot { fill: #818CF8; }
+  .edge { stroke: #818CF8; stroke-width: 1; opacity: 0.6; }
+</style>
+</head>
+<body>
+<div class="banner">
+  <!-- Abstract network SVG background (right side) -->
+  <svg class="bg-graphic" viewBox="0 0 480 627" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="240" cy="180" r="80" class="node" />
+    <circle cx="380" cy="320" r="50" class="node" />
+    <circle cx="100" cy="400" r="60" class="node" />
+    <circle cx="320" cy="520" r="40" class="node" />
+    <circle cx="160" cy="100" r="35" class="node" />
+    <line x1="240" y1="180" x2="380" y2="320" class="edge" />
+    <line x1="240" y1="180" x2="100" y2="400" class="edge" />
+    <line x1="380" y1="320" x2="320" y2="520" class="edge" />
+    <line x1="100" y1="400" x2="320" y2="520" class="edge" />
+    <line x1="160" y1="100" x2="240" y2="180" class="edge" />
+    <line x1="160" y1="100" x2="380" y2="320" class="edge" />
+    <circle cx="240" cy="180" r="6" class="node-dot" />
+    <circle cx="380" cy="320" r="6" class="node-dot" />
+    <circle cx="100" cy="400" r="6" class="node-dot" />
+    <circle cx="320" cy="520" r="6" class="node-dot" />
+    <circle cx="160" cy="100" r="6" class="node-dot" />
+  </svg>
+
+  <div class="left-panel">
+    <div class="logo">V.B</div>
+    <div class="headline">Connect,<br>Match, Build.</div>
+    <div class="subheadline">The UK's first AI-powered marketplace for freelancers, founders &amp; investors.</div>
+    <div class="features">
+      <div class="feature">Free to join</div>
+      <div class="feature">GDPR compliant</div>
+      <div class="feature">AI-powered matching</div>
+    </div>
+    <a href="https://vantagebeacon.com/join" class="cta-btn">JOIN THE WAITLIST →</a>
+  </div>
+
+  <div class="footer-url">vantagebeacon.com · @VantageBeacon</div>
+</div>
+</body>
+</html>
