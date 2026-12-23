@@ -7,6 +7,8 @@ import { ChevronRight, LayoutDashboard, Users, Inbox, TrendingUp, Banknote } fro
 import { EscrowDashboardTab } from '@/components/escrow/EscrowDashboardTab';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { createClient } from '@/lib/graphql';
+import { DASHBOARD_METRICS_QUERY } from '@/lib/queries';
 
 // Shared
 import { AnalyticsBar } from '@/components/dashboard/AnalyticsBar';
@@ -37,57 +39,6 @@ import { InvestorItem } from '@/components/dashboard/founder/InvestorItem';
 import type { InvestorItemProps } from '@/components/dashboard/founder/InvestorItem';
 import { ActivityFeed } from '@/components/dashboard/founder/ActivityFeed';
 import type { ActivityItem } from '@/components/dashboard/founder/ActivityFeed';
-
-// ─── Live analytics hook ───────────────────────────────────────────────────────
-
-interface SparklinePoint { date: string; value: number }
-interface SparklineResponse {
-  role: string;
-  days: number;
-  data: SparklinePoint[];
-  insufficientSample?: boolean;
-}
-
-function buildMetrics(role: string, data: SparklineResponse | null): Metric[] {
-  const sparkline = data?.data?.map((p) => p.value) ?? [];
-
-  if (role === 'founder') {
-    return [
-      { label: 'Matches Found', value: String(sparkline.reduce((a, b) => a + b, 0) || '—'), delta: 0, sparkline, aiPowered: true, fallback: !data },
-      { label: 'Profile Views', value: '—', delta: 0, sparkline: [], fallback: true },
-      { label: 'Investor Reach', value: '—', delta: 0, sparkline: [], aiPowered: true, fallback: true },
-    ];
-  }
-  if (role === 'investor') {
-    return [
-      { label: 'Deal Flow', value: String(sparkline.reduce((a, b) => a + b, 0) || '—'), delta: 0, sparkline, aiPowered: true, fallback: !data },
-      { label: 'Portfolio Size', value: '—', delta: 0, sparkline: [], fallback: true },
-      { label: 'Connections', value: '—', delta: 0, sparkline: [], fallback: true },
-    ];
-  }
-  if (role === 'supplier') {
-    return [
-      { label: 'Proposals Sent', value: '—', delta: 0, sparkline: [], fallback: true },
-      { label: 'Matches', value: String(sparkline.reduce((a, b) => a + b, 0) || '—'), delta: 0, sparkline, fallback: !data },
-      { label: 'Messages', value: '—', delta: 0, sparkline: [], fallback: true },
-    ];
-  }
-  if (role === 'stakeholder') {
-    return [
-      { label: 'Connections', value: String(sparkline.reduce((a, b) => a + b, 0) || '—'), delta: 0, sparkline, fallback: !data },
-      { label: 'Entities', value: '—', delta: 0, sparkline: [], fallback: true },
-      { label: 'Activity', value: '—', delta: 0, sparkline: [], fallback: true },
-    ];
-  }
-  // freelancer (default)
-  return [
-    { label: 'Matches Made', value: String(sparkline.reduce((a, b) => a + b, 0) || '—'), delta: 0, sparkline, aiPowered: true, fallback: !data },
-    { label: 'Profile Views', value: '—', delta: 0, sparkline: [], fallback: true },
-    { label: 'Messages Sent', value: '—', delta: 0, sparkline: [], fallback: true },
-  ];
-}
-
-// ─── Freelancer Dashboard ──────────────────────────────────────────────────────
 
 const MATCH_TABS = [
   { id: 'all', label: 'All matches' },
@@ -294,6 +245,51 @@ function FounderDashboard({ userName }: { userName: string }) {
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
+interface SparklineApiResponse {
+  role: string;
+  data: { date: string; value: number }[];
+  insufficientSample: boolean;
+  totals: { matches: number; connections: number; messages: number };
+  deltas: { matches: number; connections: number; messages: number };
+}
+
+function buildMetrics(role: string, s: SparklineApiResponse): Metric[] {
+  const sparkline = s.data.map((p) => p.value);
+  if (role === 'founder') {
+    return [
+      { label: 'Matches Found', value: s.totals.matches, delta: s.deltas.matches, sparkline, aiPowered: true, fallback: false },
+      { label: 'Connections', value: s.totals.connections, delta: s.deltas.connections, sparkline, fallback: false },
+      { label: 'Messages', value: s.totals.messages, delta: s.deltas.messages, sparkline, fallback: false },
+    ];
+  }
+  if (role === 'investor') {
+    return [
+      { label: 'Deal Flow', value: s.totals.matches, delta: s.deltas.matches, sparkline, aiPowered: true, fallback: false },
+      { label: 'Interests Sent', value: s.totals.connections, delta: s.deltas.connections, sparkline, fallback: false },
+      { label: 'Meetings Booked', value: s.totals.messages, delta: s.deltas.messages, sparkline, fallback: false },
+    ];
+  }
+  if (role === 'stakeholder') {
+    return [
+      { label: 'Introductions', value: s.totals.matches, delta: s.deltas.matches, sparkline, fallback: false },
+      { label: 'Connections', value: s.totals.connections, delta: s.deltas.connections, sparkline, fallback: false },
+      { label: 'Collaborations', value: s.totals.messages, delta: s.deltas.messages, sparkline, fallback: false },
+    ];
+  }
+  if (role === 'supplier') {
+    return [
+      { label: 'Proposals Sent', value: s.totals.matches, delta: s.deltas.matches, sparkline, fallback: false },
+      { label: 'Matches', value: s.totals.connections, delta: s.deltas.connections, sparkline, fallback: false },
+      { label: 'Messages', value: s.totals.messages, delta: s.deltas.messages, sparkline, fallback: false },
+    ];
+  }
+  return [
+    { label: 'Matches Made', value: s.totals.matches, delta: s.deltas.matches, sparkline, aiPowered: true, fallback: false },
+    { label: 'Connections', value: s.totals.connections, delta: s.deltas.connections, sparkline, fallback: false },
+    { label: 'Messages', value: s.totals.messages, delta: s.deltas.messages, sparkline, fallback: false },
+  ];
+}
+
 export default function DashboardPage() {
   const { data: session } = useSession();
   const user = session?.user as { name?: string; role?: string; email?: string } | undefined;
@@ -310,26 +306,37 @@ export default function DashboardPage() {
   const [profileCompletion, setProfileCompletion] = useState(0);
   const [userAvailable, setUserAvailable] = useState<boolean | undefined>(undefined);
 
-  // Fetch live analytics from sparkline API
   useEffect(() => {
-    fetch('/api/analytics/sparkline?days=14')
-      .then((r) => r.ok ? r.json() : null)
-      .then((data: SparklineResponse | null) => {
-        setAnalyticsMetrics(buildMetrics(userRole, data));
-      })
-      .catch(() => {
-        setAnalyticsMetrics(buildMetrics(userRole, null));
-      })
-      .finally(() => setAnalyticsLoading(false));
+    let cancelled = false;
+
+    async function fetchMetrics() {
+      try {
+        const r = await fetch('/api/analytics/sparkline?days=14');
+        const data: SparklineApiResponse | null = r.ok ? await r.json() : null;
+        if (cancelled) return;
+        if (data?.totals) setAnalyticsMetrics(buildMetrics(userRole, data));
+        setAnalyticsLoading(false);
+      } catch {
+        if (cancelled) return;
+        setAnalyticsLoading(false);
+      }
+    }
+
+    fetchMetrics();
+    const interval = setInterval(fetchMetrics, 30_000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
   }, [userRole]);
 
   // Fetch availability and profile completion
   useEffect(() => {
     fetch('/api/user/me')
       .then((r) => r.ok ? r.json() : null)
-      .then((data) => {
+      .then((data: { available?: boolean; profileCompletion?: number } | null) => {
         if (data?.available !== undefined) setUserAvailable(data.available);
-        if (typeof data?.profileCompletion === 'number') setProfileCompletion(data.profileCompletion);
+        if (data?.profileCompletion !== undefined) setProfileCompletion(data.profileCompletion);
       })
       .catch(() => {});
   }, []);

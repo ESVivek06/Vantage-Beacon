@@ -20,21 +20,22 @@ export async function GET(): Promise<NextResponse> {
       where: { userId },
       select: { tags: true, bio: true, skills: true },
     }),
-    db.user.findUnique({ where: { id: userId }, select: { name: true, image: true } }),
+    db.user.findUnique({
+      where: { id: userId },
+      select: { name: true, image: true },
+    }),
   ]);
 
   const tags: string[] = profile?.tags ?? [];
 
-  const completionFields = [
+  const fields = [
     !!user?.name,
     !!user?.image,
-    !!profile?.bio,
-    Array.isArray(profile?.skills) && profile.skills.length > 0,
+    !!(profile?.bio),
+    Array.isArray(profile?.skills) && (profile.skills as unknown[]).length > 0,
     tags.length > 0,
   ];
-  const profileCompletion = Math.round(
-    (completionFields.filter(Boolean).length / completionFields.length) * 100,
-  );
+  const profileCompletion = Math.round((fields.filter(Boolean).length / fields.length) * 100);
 
   return NextResponse.json({ available: tags.includes('open'), profileCompletion });
 }
