@@ -21,9 +21,10 @@ import { buildContext, buildSubscriptionContext } from './graphql/context';
 import { startEmailWorker } from './email/worker';
 import { startEmbeddingWorker, stopEmbeddingWorker } from './workers/embeddingWorker';
 
-// Start GDPR workers (BullMQ in-process; extract to dedicated containers post-MVP).
+// Start BullMQ workers in-process (extract to dedicated containers post-MVP).
 import './workers/hardDeleteWorker';
 import './workers/dataExportWorker';
+import './workers/matchCleanupWorker';
 
 async function main() {
   const app = express();

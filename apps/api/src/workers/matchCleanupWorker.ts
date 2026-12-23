@@ -47,3 +47,13 @@ export const matchCleanupWorker = new Worker<MatchCleanupJobData>(
 matchCleanupWorker.on('failed', (job, err) => {
   console.error(`[match-cleanup] Job ${job?.id} failed:`, err);
 });
+
+// Schedule daily cleanup at 02:00 UTC — idempotent (BullMQ deduplicates by jobId).
+matchCleanupQueue.add(
+  'daily',
+  {},
+  {
+    repeat: { pattern: '0 2 * * *' },
+    jobId: 'match-cleanup-daily',
+  },
+).catch((err) => console.error('[match-cleanup] Failed to register daily schedule:', err));
