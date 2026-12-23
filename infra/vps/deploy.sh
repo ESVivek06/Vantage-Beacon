@@ -33,6 +33,7 @@ cd "$DEPLOY_DIR"
 ln -sf "$ENV_FILE" apps/web/.env.production.local
 ln -sf "$ENV_FILE" apps/api/.env
 ln -sf "$ENV_FILE" packages/database/.env
+ln -sf "$ENV_FILE" apps/ml/.env
 
 echo "[2/6] Installing dependencies..."
 yarn install --frozen-lockfile --production=false
@@ -46,6 +47,15 @@ yarn db:generate
 echo "[5/6] Building apps..."
 yarn workspace @vb/api build
 yarn workspace @vb/web build
+
+echo "[5b/6] Setting up Python ML service..."
+ML_DIR="$DEPLOY_DIR/apps/ml"
+ML_VENV="$ML_DIR/.venv"
+if [ ! -d "$ML_VENV" ]; then
+  python3.11 -m venv "$ML_VENV"
+fi
+"$ML_VENV/bin/pip" install --upgrade pip --quiet
+"$ML_VENV/bin/pip" install -r "$ML_DIR/requirements.txt" --quiet
 
 echo "[5b/6] Copying Next.js standalone static assets..."
 # Standalone build requires static assets to be copied into place

@@ -1,6 +1,23 @@
 module.exports = {
   apps: [
     {
+      name: 'vb-ml',
+      script: '.venv/bin/uvicorn',
+      args: 'src.main:app --host 127.0.0.1 --port 8000 --workers 2',
+      cwd: '/var/www/vantage-beacon/apps/ml',
+      interpreter: 'none',
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        ENVIRONMENT: 'production',
+      },
+      error_file: '/var/log/vb/ml-error.log',
+      out_file: '/var/log/vb/ml-out.log',
+      merge_logs: true,
+      restart_delay: 5000,
+      max_restarts: 10,
+    },
+    {
       name: 'vb-api',
       script: './apps/api/dist/index.js',
       cwd: '/var/www/vantage-beacon',
