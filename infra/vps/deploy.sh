@@ -44,7 +44,9 @@ yarn db:migrate:deploy
 echo "[4/6] Generating Prisma client..."
 yarn db:generate
 
-echo "[5/6] Building apps..."
+echo "[5/6] Building packages then apps..."
+yarn workspace @vb/database build
+yarn workspace @vb/shared build
 yarn workspace @vb/api build
 yarn workspace @vb/web build
 
