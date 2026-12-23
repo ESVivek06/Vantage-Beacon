@@ -57,7 +57,7 @@ fi
 "$ML_VENV/bin/pip" install --upgrade pip --quiet
 "$ML_VENV/bin/pip" install -r "$ML_DIR/requirements.txt" --quiet
 
-echo "[5b/6] Copying Next.js standalone static assets..."
+echo "[5c/6] Copying Next.js standalone static assets..."
 # Standalone build requires static assets to be copied into place
 cp -r apps/web/public apps/web/.next/standalone/apps/web/
 cp -r apps/web/.next/static apps/web/.next/standalone/apps/web/.next/
