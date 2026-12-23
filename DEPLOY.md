@@ -1,5 +1,15 @@
 # Vantage Beacon — Deployment Guide
 
+> **⚠️ DEPRECATED — ECS deployment cancelled (2026-12-06)**
+>
+> AWS account was closed. Active deployment target is **Hostinger VPS at 72.62.211.189**.
+> See [`infra/vps/`](infra/vps/) for current deployment scripts and documentation.
+> This file is retained as an architectural reference for the ECS/Terraform design decisions.
+
+---
+
+## ECS / Terraform Reference (archived)
+
 ## Ownership Boundary: Terraform vs CI
 
 Vantage Beacon uses a strict two-layer deployment model. Violating this boundary (e.g. running `terraform apply` to change an image tag) causes state corruption.
