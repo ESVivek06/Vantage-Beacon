@@ -45,7 +45,7 @@ function MatchScoreArc({ score = 75 }: { score?: number }) {
     <div
       className="relative w-14 h-14"
       role="img"
-      aria-label={`AI match score: ${score} percent`}
+      aria-label={`Profile Alignment Score: ${score} percent`}
     >
       <svg viewBox="0 0 52 52" className="w-full h-full -rotate-[135deg]">
         <circle

@@ -94,8 +94,10 @@ function DeltaBadge({ delta }: { delta?: number }) {
   );
 }
 
+export type DashboardRole = 'freelancer' | 'founder' | 'investor' | 'supplier' | 'stakeholder';
+
 export interface AnalyticsBarProps {
-  role: 'freelancer' | 'founder' | 'investor' | 'stakeholder';
+  role: DashboardRole;
   metrics?: Metric[];
   loading?: boolean;
 }
@@ -108,10 +110,11 @@ function getDefaults(role: AnalyticsBarProps['role']): Metric[] {
 }
 
 function getRoleLabel(role: AnalyticsBarProps['role']): string {
-  const labels: Record<AnalyticsBarProps['role'], string> = {
+  const labels: Record<DashboardRole, string> = {
     freelancer: 'Freelancer',
     founder: 'Founder',
     investor: 'Investor',
+    supplier: 'Supplier',
     stakeholder: 'Stakeholder',
   };
   return labels[role];
@@ -119,7 +122,6 @@ function getRoleLabel(role: AnalyticsBarProps['role']): string {
 
 export function AnalyticsBar({ role, metrics, loading = false }: AnalyticsBarProps) {
   const defaults = getDefaults(role);
-  const _roleLabel = getRoleLabel(role);
   const items = metrics ?? defaults;
 
   if (loading) {

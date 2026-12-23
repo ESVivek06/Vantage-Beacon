@@ -13,11 +13,12 @@ import { DASHBOARD_METRICS_QUERY } from '@/lib/queries';
 // Shared
 import { AnalyticsBar } from '@/components/dashboard/AnalyticsBar';
 import type { Metric } from '@/components/dashboard/AnalyticsBar';
+import { ConsentNotice } from '@/components/dashboard/ConsentNotice';
+import { LoadingSkeleton } from '@/components/dashboard/LoadingSkeleton';
 
-// Investor components
+// Role dashboards
+import { SupplierDashboard } from '@/components/dashboard/supplier/SupplierDashboard';
 import { InvestorDashboard } from '@/components/dashboard/investor/InvestorDashboard';
-
-// Stakeholder components
 import { StakeholderDashboard } from '@/components/dashboard/stakeholder/StakeholderDashboard';
 
 // Freelancer components
@@ -38,14 +39,6 @@ import { InvestorItem } from '@/components/dashboard/founder/InvestorItem';
 import type { InvestorItemProps } from '@/components/dashboard/founder/InvestorItem';
 import { ActivityFeed } from '@/components/dashboard/founder/ActivityFeed';
 import type { ActivityItem } from '@/components/dashboard/founder/ActivityFeed';
-
-// ─── Freelancer Dashboard ──────────────────────────────────────────────────────
-
-const FREELANCER_METRICS: Metric[] = [
-  { label: 'Matches Made', value: '—', delta: 0, sparkline: [], aiPowered: true, fallback: true },
-  { label: 'Profile Views', value: '—', delta: 0, sparkline: [], fallback: true },
-  { label: 'Unread Messages', value: '—', delta: 0, sparkline: [], fallback: true },
-];
 
 const MATCH_TABS = [
   { id: 'all', label: 'All matches' },
@@ -130,7 +123,6 @@ function FreelancerDashboard({
           <FilterTabs tabs={MATCH_TABS} defaultTab="all" onChange={setActiveTab} />
         </div>
 
-        {/* Match cards grid */}
         {matches.length === 0 ? (
           <div className="bg-white rounded-xl border border-neutral-200 shadow-xs p-10 text-center">
             <p className="text-sm text-neutral-500 mb-2">No matches yet for &ldquo;{activeTab}&rdquo;</p>
@@ -157,12 +149,6 @@ function FreelancerDashboard({
 
 // ─── Founder Dashboard ────────────────────────────────────────────────────────
 
-const FOUNDER_METRICS: Metric[] = [
-  { label: 'Matches Found', value: '—', delta: 0, sparkline: [], aiPowered: true, fallback: true },
-  { label: 'Profile Views', value: '—', delta: 0, sparkline: [], fallback: true },
-  { label: 'Investor Reach', value: '—', delta: 0, sparkline: [], aiPowered: true, fallback: true },
-];
-
 type FounderTab = 'pipeline' | 'candidates' | 'investors' | 'activity' | 'escrow';
 
 function FounderDashboard({ userName }: { userName: string }) {
@@ -182,7 +168,6 @@ function FounderDashboard({ userName }: { userName: string }) {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
-      {/* Tab bar — all breakpoints */}
       <div
         role="tablist"
         aria-label="Dashboard sections"
@@ -209,24 +194,12 @@ function FounderDashboard({ userName }: { userName: string }) {
         ))}
       </div>
 
-      {/* Pipeline panel */}
-      <section
-        id="founder-panel-pipeline"
-        role="tabpanel"
-        aria-labelledby="tab-pipeline"
-        hidden={activeTab !== 'pipeline'}
-      >
+      <section id="founder-panel-pipeline" role="tabpanel" hidden={activeTab !== 'pipeline'}>
         <h2 className="text-base font-semibold text-neutral-900 mb-4">Candidate pipeline</h2>
         <KanbanBoard initialCards={kanbanCards} />
       </section>
 
-      {/* Candidates panel */}
-      <section
-        id="founder-panel-candidates"
-        role="tabpanel"
-        aria-labelledby="tab-candidates"
-        hidden={activeTab !== 'candidates'}
-      >
+      <section id="founder-panel-candidates" role="tabpanel" hidden={activeTab !== 'candidates'}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-base font-semibold text-neutral-900">Top candidates</h2>
           <Link href="/feed" className="text-sm text-primary-600 hover:underline flex items-center gap-1">
@@ -245,13 +218,7 @@ function FounderDashboard({ userName }: { userName: string }) {
         )}
       </section>
 
-      {/* Investors panel */}
-      <section
-        id="founder-panel-investors"
-        role="tabpanel"
-        aria-labelledby="tab-investors"
-        hidden={activeTab !== 'investors'}
-      >
+      <section id="founder-panel-investors" role="tabpanel" hidden={activeTab !== 'investors'}>
         <h2 className="text-base font-semibold text-neutral-900 mb-4">Matched investors</h2>
         {investors.length === 0 ? (
           <div className="bg-white rounded-xl border border-neutral-200 shadow-xs p-10 text-center">
@@ -264,24 +231,12 @@ function FounderDashboard({ userName }: { userName: string }) {
         )}
       </section>
 
-      {/* Activity panel */}
-      <section
-        id="founder-panel-activity"
-        role="tabpanel"
-        aria-labelledby="tab-activity"
-        hidden={activeTab !== 'activity'}
-      >
+      <section id="founder-panel-activity" role="tabpanel" hidden={activeTab !== 'activity'}>
         <h2 className="text-base font-semibold text-neutral-900 mb-4">Recent activity</h2>
         <ActivityFeed initialItems={activityItems} />
       </section>
 
-      {/* Escrow panel */}
-      <section
-        id="founder-panel-escrow"
-        role="tabpanel"
-        aria-labelledby="tab-escrow"
-        hidden={activeTab !== 'escrow'}
-      >
+      <section id="founder-panel-escrow" role="tabpanel" hidden={activeTab !== 'escrow'}>
         <EscrowDashboardTab viewerRole="founder" viewerName={userName} />
       </section>
     </div>
@@ -321,6 +276,13 @@ function buildMetrics(role: string, s: SparklineApiResponse): Metric[] {
       { label: 'Collaborations', value: s.totals.messages, delta: s.deltas.messages, sparkline, fallback: false },
     ];
   }
+  if (role === 'supplier') {
+    return [
+      { label: 'Proposals Sent', value: s.totals.matches, delta: s.deltas.matches, sparkline, fallback: false },
+      { label: 'Matches', value: s.totals.connections, delta: s.deltas.connections, sparkline, fallback: false },
+      { label: 'Messages', value: s.totals.messages, delta: s.deltas.messages, sparkline, fallback: false },
+    ];
+  }
   return [
     { label: 'Matches Made', value: s.totals.matches, delta: s.deltas.matches, sparkline, aiPowered: true, fallback: false },
     { label: 'Connections', value: s.totals.connections, delta: s.deltas.connections, sparkline, fallback: false },
@@ -333,14 +295,16 @@ export default function DashboardPage() {
   const user = session?.user as { name?: string; role?: string; email?: string } | undefined;
   const userName = user?.name ?? user?.email ?? 'there';
   const userRole = (user?.role as string) ?? 'freelancer';
+
   const isFounder = userRole === 'founder';
+  const isSupplier = userRole === 'supplier';
   const isInvestor = userRole === 'investor';
   const isStakeholder = userRole === 'stakeholder';
 
   const [analyticsLoading, setAnalyticsLoading] = useState(true);
   const [analyticsMetrics, setAnalyticsMetrics] = useState<Metric[] | undefined>(undefined);
-  const [userAvailable, setUserAvailable] = useState<boolean | undefined>(undefined);
   const [profileCompletion, setProfileCompletion] = useState(0);
+  const [userAvailable, setUserAvailable] = useState<boolean | undefined>(undefined);
 
   useEffect(() => {
     let cancelled = false;
@@ -366,6 +330,7 @@ export default function DashboardPage() {
     };
   }, [userRole]);
 
+  // Fetch availability and profile completion
   useEffect(() => {
     fetch('/api/user/me')
       .then((r) => r.ok ? r.json() : null)
@@ -376,20 +341,30 @@ export default function DashboardPage() {
       .catch(() => {});
   }, []);
 
+  const analyticsRole = isFounder ? 'founder'
+    : isInvestor ? 'investor'
+    : isStakeholder ? 'stakeholder'
+    : isSupplier ? 'supplier'
+    : 'freelancer';
+
   return (
     <div className="min-h-screen bg-neutral-50">
-      {/* AnalyticsBar — sticky below GlobalNav (top: 60px) */}
+      {/* ICO-compliant consent notice — dismissible, no pre-tick */}
+      <ConsentNotice />
+
+      {/* AnalyticsBar — sticky below GlobalNav */}
       <AnalyticsBar
-        role={isFounder ? 'founder' : isInvestor ? 'investor' : isStakeholder ? 'stakeholder' : 'freelancer'}
+        role={analyticsRole}
         metrics={analyticsMetrics}
         loading={analyticsLoading}
       />
 
       {/* Role-specific dashboard body */}
       {isFounder && <FounderDashboard userName={userName} />}
+      {isSupplier && <SupplierDashboard userName={userName} />}
       {isInvestor && <InvestorDashboard userName={userName} />}
       {isStakeholder && <StakeholderDashboard userName={userName} />}
-      {!isFounder && !isInvestor && !isStakeholder && (
+      {!isFounder && !isSupplier && !isInvestor && !isStakeholder && (
         <FreelancerDashboard
           userName={userName}
           profileCompletion={profileCompletion}

@@ -32,7 +32,7 @@ export function EmptyStateDashboard({ percent = 40, stepsLeft = 4 }: EmptyStateD
         Your matches are being prepared
       </h2>
       <p className="text-md text-neutral-500 mb-8">
-        Complete your profile to help our AI find the best matches for you.
+        Complete your profile to improve your Profile Alignment Score and find the best matches for you.
       </p>
 
       <div className="mb-8">

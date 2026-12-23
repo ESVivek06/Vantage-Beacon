@@ -63,7 +63,7 @@ export function CandidateCard({
               'inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full shrink-0',
               fitScoreColor(fitScore),
             )}
-            aria-label={`AI fit score: ${fitScore}%`}
+            aria-label={`Profile Alignment Score: ${fitScore}%`}
           >
             <Sparkles className="h-3 w-3" aria-hidden="true" />
             {fitScore}% fit

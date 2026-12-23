@@ -26,7 +26,7 @@ export function FitScoreBadge({ score, modelCold = false, className = '' }: FitS
   return (
     <span
       className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full border ${colorClass} ${className}`}
-      aria-label={`AI fit score: ${pct} percent`}
+      aria-label={`Profile Alignment Score: ${pct} percent`}
     >
       <Brain className="h-3 w-3" aria-hidden="true" />
       Fit {pct}%

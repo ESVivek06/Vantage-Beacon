@@ -13,13 +13,15 @@ export async function GET(): Promise<NextResponse> {
   }
 
   const db = getClient();
+  const userId = session.user.id;
+
   const [profile, user] = await Promise.all([
     db.profile.findUnique({
-      where: { userId: session.user.id },
+      where: { userId },
       select: { tags: true, bio: true, skills: true },
     }),
     db.user.findUnique({
-      where: { id: session.user.id },
+      where: { id: userId },
       select: { name: true, image: true },
     }),
   ]);

@@ -42,7 +42,7 @@ export function FeaturedMatch({ onViewMatch }: FeaturedMatchProps) {
           : 'border-neutral-200 bg-neutral-50',
       ].join(' ')}
       role="region"
-      aria-label={isTrulyFeatured ? 'Featured AI match' : 'Top unread match'}
+      aria-label={isTrulyFeatured ? 'Featured Profile Alignment Score match' : 'Top unread match'}
     >
       <div className="flex-shrink-0">
         {isTrulyFeatured ? (
@@ -58,7 +58,7 @@ export function FeaturedMatch({ onViewMatch }: FeaturedMatchProps) {
 
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold text-neutral-900 truncate">
-          {isTrulyFeatured ? 'Top AI Match' : 'New Match'}
+          {isTrulyFeatured ? 'Top Profile Alignment Score Match' : 'New Match'}
           {featuredMatch.target.displayName && (
             <span className="font-normal text-neutral-600">
               {' '}— {featuredMatch.target.displayName}

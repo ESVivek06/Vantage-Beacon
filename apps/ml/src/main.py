@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .database import close_pool
-from .routers import embeddings, matches
+from .routers import admin, embeddings, matches
 
 try:
     from ddtrace.contrib.starlette import TraceMiddleware
@@ -31,6 +31,7 @@ if _has_ddtrace:
 
 app.include_router(embeddings.router, prefix="/embeddings", tags=["embeddings"])
 app.include_router(matches.router, prefix="/matches", tags=["matches"])
+app.include_router(admin.router, prefix="/admin", tags=["admin"])
 
 
 @app.get("/health")

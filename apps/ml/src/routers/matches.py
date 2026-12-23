@@ -1,4 +1,6 @@
 from __future__ import annotations
+import logging
+import time
 import numpy as np
 from typing import Any
 from fastapi import APIRouter
@@ -11,12 +13,17 @@ from ..models import (
     MatchExplanation,
 )
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter()
 
-# XGBoost re-ranker feature weights (trained offline; swapped for a model file post-beta).
-_REGION_MATCH_WEIGHT = 0.05
+# Re-ranker feature weights (trained offline; swapped for a model file post-beta).
+# UK-first strategy: UK region matches receive a larger boost to surface local talent.
+_REGION_MATCH_WEIGHT_UK = 0.10   # boosted for UK-first strategy
+_REGION_MATCH_WEIGHT_DEFAULT = 0.05
 _SKILL_OVERLAP_PER_SKILL = 0.02
 _MAX_SKILL_BOOST = 0.15
+_AVAILABILITY_BOOST = 0.03       # applied when candidate signals active availability
 
 
 @router.post("/find", response_model=FindMatchesResponse)
@@ -62,6 +69,7 @@ async def _search_profiles(
     if region:
         params.append(region)
 
+    _start = time.perf_counter()
     async with acquire() as conn:
         rows = await conn.fetch(
             f"""
@@ -85,6 +93,8 @@ async def _search_profiles(
             """,
             *params,
         )
+    duration_ms = (time.perf_counter() - _start) * 1000
+    logger.info("ann_query duration_ms=%.1f table=profiles", duration_ms)
 
     return [dict(r) for r in rows]
 
@@ -99,6 +109,7 @@ async def _search_projects(
     if region:
         params.append(region)
 
+    _start = time.perf_counter()
     async with acquire() as conn:
         rows = await conn.fetch(
             f"""
@@ -121,6 +132,8 @@ async def _search_projects(
             """,
             *params,
         )
+    duration_ms = (time.perf_counter() - _start) * 1000
+    logger.info("ann_query duration_ms=%.1f table=projects", duration_ms)
 
     return [dict(r) for r in rows]
 
@@ -146,16 +159,30 @@ def _rerank(
             if any(r in s.lower() for r in required_skills_lower)
         ] if required_skills_lower else []
 
+        candidate_region = str(row.get("region", ""))
         region_match = (
             req.filters.region is None
-            or str(row.get("region", "")) == req.filters.region
+            or candidate_region == req.filters.region
         )
 
         skill_boost = min(len(skill_overlap) * _SKILL_OVERLAP_PER_SKILL, _MAX_SKILL_BOOST)
-        region_boost = _REGION_MATCH_WEIGHT if region_match else 0.0
-        final_score = min(1.0, cosine_score + skill_boost + region_boost)
 
-        top_reasons = _build_reasons(cosine_score, skill_overlap, region_match)
+        # UK-first: larger region boost when both parties are UK-based.
+        if region_match:
+            uk_match = candidate_region == "UK" and (req.filters.region == "UK" or req.filters.region is None)
+            region_boost = _REGION_MATCH_WEIGHT_UK if uk_match else _REGION_MATCH_WEIGHT_DEFAULT
+        else:
+            region_boost = 0.0
+
+        # Availability signal: tags containing "available" or "open-to-work" indicate active candidates.
+        candidate_tags: list[str] = [t.lower() for t in (row.get("tags") or [])]
+        availability_boost = _AVAILABILITY_BOOST if any(
+            "available" in t or "open" in t for t in candidate_tags
+        ) else 0.0
+
+        final_score = min(1.0, cosine_score + skill_boost + region_boost + availability_boost)
+
+        top_reasons = _build_reasons(cosine_score, skill_overlap, region_match, availability_boost > 0)
 
         scored.append(
             MatchCandidate(
@@ -184,6 +211,7 @@ def _build_reasons(
     semantic_score: float,
     skill_overlap: list[str],
     region_match: bool,
+    available: bool = False,
 ) -> list[str]:
     reasons: list[str] = []
     if semantic_score > 0.85:
@@ -193,7 +221,9 @@ def _build_reasons(
     if skill_overlap:
         reasons.append(f"Shared skills: {', '.join(skill_overlap[:3])}")
     if region_match:
-        reasons.append("Same region")
+        reasons.append("Same region (UK-priority match)")
+    if available:
+        reasons.append("Actively available for new work")
     if not reasons:
         reasons.append("Complementary profiles")
     return reasons
