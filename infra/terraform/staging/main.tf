@@ -19,26 +19,82 @@ provider "aws" {
 }
 
 variable "environment" { default = "staging" }
-variable "db_password" { type = string; sensitive = true }
-variable "db_username" { type = string; default = "vbadmin" }
-variable "jwt_secret"  { type = string; sensitive = true }
-variable "nextauth_secret" { type = string; sensitive = true }
-variable "auth_secret"     { type = string; sensitive = true }
-variable "upstash_redis_url"         { type = string; sensitive = true }
-variable "upstash_redis_rest_url"    { type = string; sensitive = true }
-variable "upstash_redis_rest_token"  { type = string; sensitive = true }
-variable "openai_api_key"            { type = string; sensitive = true }
-variable "datadog_api_key"           { type = string; sensitive = true }
-variable "unsubscribe_secret"        { type = string; sensitive = true }
-variable "google_client_id"          { type = string; sensitive = true }
-variable "google_client_secret"      { type = string; sensitive = true }
-variable "linkedin_client_id"        { type = string; sensitive = true }
-variable "linkedin_client_secret"    { type = string; sensitive = true }
-variable "ses_from_address"    { type = string; default = "noreply@staging.vb.com" }
-variable "app_url"             { type = string; default = "https://app.staging.vb.com" }
-variable "ml_service_url"      { type = string; default = "" }
-variable "acm_cert_arn"        { type = string; default = "" }
-variable "route53_zone_id"    { type = string; default = "" ; description = "Route53 hosted zone ID for staging.vb.com (or vb.com if staging is a subdomain)" }
+variable "db_password" {
+  type      = string
+  sensitive = true
+}
+variable "db_username" {
+  type    = string
+  default = "vbadmin"
+}
+variable "jwt_secret" {
+  type      = string
+  sensitive = true
+}
+variable "nextauth_secret" {
+  type      = string
+  sensitive = true
+}
+variable "auth_secret" {
+  type      = string
+  sensitive = true
+}
+variable "upstash_redis_url" {
+  type      = string
+  sensitive = true
+}
+variable "upstash_redis_rest_url" {
+  type      = string
+  sensitive = true
+}
+variable "upstash_redis_rest_token" {
+  type      = string
+  sensitive = true
+}
+variable "openai_api_key" {
+  type      = string
+  sensitive = true
+}
+variable "datadog_api_key" {
+  type      = string
+  sensitive = true
+}
+variable "unsubscribe_secret" {
+  type      = string
+  sensitive = true
+}
+variable "google_client_id" {
+  type      = string
+  sensitive = true
+}
+variable "google_client_secret" {
+  type      = string
+  sensitive = true
+}
+variable "linkedin_client_id" {
+  type      = string
+  sensitive = true
+}
+variable "linkedin_client_secret" {
+  type      = string
+  sensitive = true
+}
+variable "ses_from_address" {
+  type    = string
+  default = "noreply@staging.vb.com"
+}
+variable "app_url" {
+  type    = string
+  default = "https://app.staging.vb.com"
+}
+variable "ml_service_url" {
+  type    = string
+  default = ""
+}
+variable "acm_cert_arn" {
+  type    = string
+  default = ""
+}
 
 locals {
   project = "vb"
@@ -306,14 +362,21 @@ module "ecs" {
   depends_on = [module.rds, module.s3]
 }
 
-# ── Route53 DNS records ───────────────────────────────────────────────────────
-# Creates api.staging.vb.com and app.staging.vb.com pointing at the ECS ALB.
-# Set route53_zone_id to the hosted zone for staging.vb.com (or vb.com).
-# If acm_cert_arn is also set, HTTPS will be fully operational end-to-end.
-resource "aws_route53_record" "api" {
-  count   = var.route53_zone_id != "" ? 1 : 0
-  zone_id = var.route53_zone_id
-  name    = "api.staging.vb.com"
+# ── DNS ──────────────────────────────────────────────────────────────────────
+variable "hosted_zone_name" {
+  type    = string
+  default = "vb.com"
+}
+
+data "aws_route53_zone" "main" {
+  name         = var.hosted_zone_name
+  private_zone = false
+}
+
+# api.staging.vb.com → ALB (API is the default target, port 443)
+resource "aws_route53_record" "api_staging" {
+  zone_id = data.aws_route53_zone.main.zone_id
+  name    = "api.staging.${var.hosted_zone_name}"
   type    = "A"
 
   alias {
@@ -323,10 +386,10 @@ resource "aws_route53_record" "api" {
   }
 }
 
-resource "aws_route53_record" "app" {
-  count   = var.route53_zone_id != "" ? 1 : 0
-  zone_id = var.route53_zone_id
-  name    = "app.staging.vb.com"
+# app.staging.vb.com → ALB (listener rule routes app.* to web service)
+resource "aws_route53_record" "app_staging" {
+  zone_id = data.aws_route53_zone.main.zone_id
+  name    = "app.staging.${var.hosted_zone_name}"
   type    = "A"
 
   alias {
@@ -339,5 +402,8 @@ resource "aws_route53_record" "app" {
 output "alb_dns"        { value = module.ecs.alb_dns_name }
 output "ml_service_url" { value = "http://${module.ecs.alb_dns_name}:8000" }
 output "ecr_urls"       { value = module.ecr.repository_urls }
-output "rds_endpoint"   { value = module.rds.endpoint; sensitive = true }
+output "rds_endpoint" {
+  value     = module.rds.endpoint
+  sensitive = true
+}
 output "s3_images"      { value = module.s3.profile_images_bucket }
